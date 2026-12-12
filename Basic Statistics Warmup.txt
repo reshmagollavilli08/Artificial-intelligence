@@ -1,0 +1,76 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int N;
+    cin >> N;
+
+    vector<int> a(N);
+
+    double sum = 0.0;
+
+    for (int i = 0; i < N; i++) {
+        cin >> a[i];
+        sum += a[i];
+    }
+
+    // 1. Mean
+    double mean = sum / N;
+
+    // Sort the array
+    sort(a.begin(), a.end());
+
+    // 2. Median
+    double median;
+
+    if (N % 2 == 0) {
+        median = (a[N / 2 - 1] + a[N / 2]) / 2.0;
+    } else {
+        median = a[N / 2];
+    }
+
+    // 3. Mode (smallest value in case of a tie)
+    int mode = a[0];
+    int maxCount = 0;
+    int count = 1;
+
+    for (int i = 1; i <= N; i++) {
+        if (i < N && a[i] == a[i - 1]) {
+            count++;
+        } else {
+            if (count > maxCount) {
+                maxCount = count;
+                mode = a[i - 1];
+            }
+            count = 1;
+        }
+    }
+
+    // 4. Standard Deviation
+    double variance = 0.0;
+
+    for (int i = 0; i < N; i++) {
+        variance += (a[i] - mean) * (a[i] - mean);
+    }
+
+    variance /= N;
+
+    double sd = sqrt(variance);
+
+    // 5. 95% Confidence Interval
+    double margin = 1.96 * sd / sqrt(N);
+
+    double lower = mean - margin;
+    double upper = mean + margin;
+
+    // Print results
+    cout << fixed << setprecision(1);
+
+    cout << mean << endl;
+    cout << median << endl;
+    cout << mode << endl;
+    cout << sd << endl;
+    cout << lower << " " << upper << endl;
+
+    return 0;
+}

@@ -1,0 +1,50 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    ifstream file("trainingdata.txt");
+
+    double x, y;
+    double sx = 0, sy = 0, sxy = 0, sx2 = 0;
+    int n = 0;
+
+    if (file.is_open()) {
+        while (file >> x) {
+            if (file.peek() == ',')
+                file.ignore();
+
+            file >> y;
+
+            // Ignore observations at the maximum battery limit
+            if (y < 8.0) {
+                sx += x;
+                sy += y;
+                sxy += x * y;
+                sx2 += x * x;
+                n++;
+            }
+        }
+        file.close();
+    }
+
+    double slope = 2.0;
+    double intercept = 0.0;
+
+    if (n > 1) {
+        slope = (n * sxy - sx * sy) /
+                (n * sx2 - sx * sx);
+
+        intercept = (sy - slope * sx) / n;
+    }
+
+    double charge;
+    cin >> charge;
+
+    double prediction = intercept + slope * charge;
+
+    prediction = min(8.0, max(0.0, prediction));
+
+    cout << fixed << setprecision(2) << prediction << endl;
+
+    return 0;
+}

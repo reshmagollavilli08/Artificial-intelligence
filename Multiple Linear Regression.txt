@@ -1,0 +1,98 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int F, N;
+    cin >> F >> N;
+
+    int M = F + 1;
+
+    vector<vector<double>> A(N, vector<double>(M));
+    vector<double> Y(N);
+
+    for (int i = 0; i < N; i++) {
+        A[i][0] = 1.0;
+
+        for (int j = 1; j < M; j++) {
+            cin >> A[i][j];
+        }
+
+        cin >> Y[i];
+    }
+
+    // Build normal equations
+    vector<vector<double>> mat(M, vector<double>(M + 1, 0));
+
+    for (int i = 0; i < M; i++) {
+        for (int j = 0; j < M; j++) {
+            for (int k = 0; k < N; k++) {
+                mat[i][j] += A[k][i] * A[k][j];
+            }
+        }
+
+        for (int k = 0; k < N; k++) {
+            mat[i][M] += A[k][i] * Y[k];
+        }
+    }
+
+    // Gaussian elimination with partial pivoting
+    for (int i = 0; i < M; i++) {
+        int pivot = i;
+
+        for (int j = i + 1; j < M; j++) {
+            if (abs(mat[j][i]) > abs(mat[pivot][i])) {
+                pivot = j;
+            }
+        }
+
+        swap(mat[i], mat[pivot]);
+
+        if (abs(mat[i][i]) < 1e-12) {
+            continue;
+        }
+
+        double div = mat[i][i];
+
+        for (int j = i; j <= M; j++) {
+            mat[i][j] /= div;
+        }
+
+        for (int j = 0; j < M; j++) {
+            if (j == i) continue;
+
+            double factor = mat[j][i];
+
+            for (int k = i; k <= M; k++) {
+                mat[j][k] -= factor * mat[i][k];
+            }
+        }
+    }
+
+    // Get regression coefficients
+    vector<double> coef(M);
+
+    for (int i = 0; i < M; i++) {
+        coef[i] = mat[i][M];
+    }
+
+    // Predict unknown prices
+    int T;
+    cin >> T;
+
+    cout << fixed << setprecision(2);
+
+    while (T--) {
+        double prediction = coef[0];
+
+        for (int j = 1; j < M; j++) {
+            double x;
+            cin >> x;
+
+            prediction += coef[j] * x;
+        }
+
+        cout << prediction << "\n";
+    }
+
+    return 0;
+}

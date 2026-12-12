@@ -1,0 +1,143 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+vector<vector<int>> powers;
+int F;
+
+void generate(int pos, int remaining, vector<int>& p) {
+    if (pos == F) {
+        powers.push_back(p);
+        return;
+    }
+
+    for (int i = 0; i <= remaining; i++) {
+        p[pos] = i;
+        generate(pos + 1, remaining - i, p);
+    }
+}
+
+vector<double> getFeatures(vector<double>& x) {
+    vector<double> result;
+
+    for (auto& p : powers) {
+        double value = 1.0;
+
+        for (int i = 0; i < F; i++) {
+            value *= pow(x[i], p[i]);
+        }
+
+        result.push_back(value);
+    }
+
+    return result;
+}
+
+int main() {
+    int N;
+    cin >> F >> N;
+
+    vector<int> p(F, 0);
+
+    // Generate polynomial features up to degree 3
+    for (int d = 0; d <= 3; d++) {
+        generate(0, d, p);
+    }
+
+    int M = powers.size();
+
+    vector<vector<double>> A(N, vector<double>(M));
+    vector<double> Y(N);
+
+    for (int i = 0; i < N; i++) {
+        vector<double> x(F);
+
+        for (int j = 0; j < F; j++) {
+            cin >> x[j];
+        }
+
+        cin >> Y[i];
+
+        A[i] = getFeatures(x);
+    }
+
+    // Calculate normal equations
+    vector<vector<double>> mat(M, vector<double>(M + 1, 0));
+
+    for (int i = 0; i < M; i++) {
+        for (int j = 0; j < M; j++) {
+            for (int k = 0; k < N; k++) {
+                mat[i][j] += A[k][i] * A[k][j];
+            }
+        }
+
+        for (int k = 0; k < N; k++) {
+            mat[i][M] += A[k][i] * Y[k];
+        }
+
+        mat[i][i] += 1e-8;
+    }
+
+    // Gaussian elimination
+    for (int i = 0; i < M; i++) {
+        int pivot = i;
+
+        for (int j = i + 1; j < M; j++) {
+            if (abs(mat[j][i]) > abs(mat[pivot][i])) {
+                pivot = j;
+            }
+        }
+
+        swap(mat[i], mat[pivot]);
+
+        if (abs(mat[i][i]) < 1e-12)
+            continue;
+
+        double div = mat[i][i];
+
+        for (int j = i; j <= M; j++) {
+            mat[i][j] /= div;
+        }
+
+        for (int j = 0; j < M; j++) {
+            if (j == i) continue;
+
+            double factor = mat[j][i];
+
+            for (int k = i; k <= M; k++) {
+                mat[j][k] -= factor * mat[i][k];
+            }
+        }
+    }
+
+    vector<double> coeff(M);
+
+    for (int i = 0; i < M; i++) {
+        coeff[i] = mat[i][M];
+    }
+
+    // Read test cases
+    int T;
+    cin >> T;
+
+    cout << fixed << setprecision(2);
+
+    while (T--) {
+        vector<double> x(F);
+
+        for (int i = 0; i < F; i++) {
+            cin >> x[i];
+        }
+
+        vector<double> features = getFeatures(x);
+
+        double prediction = 0;
+
+        for (int i = 0; i < M; i++) {
+            prediction += coeff[i] * features[i];
+        }
+
+        cout << prediction << "\n";
+    }
+
+    return 0;
+}
