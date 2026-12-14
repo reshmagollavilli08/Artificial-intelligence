@@ -1,0 +1,77 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(NULL);
+
+    int T;
+    cin >> T;
+
+    mt19937 rng(123456);
+
+    while (T--) {
+        double p[6];
+
+        for (int i = 0; i < 6; i++) {
+            char comma;
+            cin >> p[i];
+            if (i < 5) cin >> comma;
+        }
+
+        int L, S;
+        char comma;
+        cin >> L >> comma >> S;
+
+        int jump[101] = {0};
+
+        for (int i = 0; i < L; i++) {
+            int a, b;
+            cin >> a >> comma >> b;
+            jump[a] = b;
+        }
+
+        for (int i = 0; i < S; i++) {
+            int a, b;
+            cin >> a >> comma >> b;
+            jump[a] = b;
+        }
+
+        discrete_distribution<int> dice(
+            p, p + 6
+        );
+
+        long long total = 0;
+        int completed = 0;
+
+        for (int game = 0; game < 5000; game++) {
+            int pos = 1;
+            int rolls = 0;
+
+            while (pos != 100 && rolls < 1000) {
+                int face = dice(rng) + 1;
+                rolls++;
+
+                if (pos + face <= 100) {
+                    pos += face;
+
+                    if (jump[pos] != 0) {
+                        pos = jump[pos];
+                    }
+                }
+            }
+
+            if (pos == 100) {
+                total += rolls;
+                completed++;
+            }
+        }
+
+        if (completed == 0)
+            cout << 0 << '\n';
+        else
+            cout << (int)round((double)total / completed) << '\n';
+    }
+
+    return 0;
+}
