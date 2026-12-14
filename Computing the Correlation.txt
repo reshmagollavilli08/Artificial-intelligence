@@ -1,0 +1,50 @@
+#include <iostream>
+#include <iomanip>
+#include <cmath>
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+
+    double sumM = 0, sumP = 0, sumC = 0;
+    double sumM2 = 0, sumP2 = 0, sumC2 = 0;
+    double sumMP = 0, sumPC = 0, sumCM = 0;
+
+    for (int i = 0; i < n; i++) {
+        double m, p, c;
+        cin >> m >> p >> c;
+
+        sumM += m;
+        sumP += p;
+        sumC += c;
+
+        sumM2 += m * m;
+        sumP2 += p * p;
+        sumC2 += c * c;
+
+        sumMP += m * p;
+        sumPC += p * c;
+        sumCM += c * m;
+    }
+
+    double denominatorMP = sqrt((n * sumM2 - sumM * sumM) *
+                                (n * sumP2 - sumP * sumP));
+
+    double denominatorPC = sqrt((n * sumP2 - sumP * sumP) *
+                                (n * sumC2 - sumC * sumC));
+
+    double denominatorCM = sqrt((n * sumC2 - sumC * sumC) *
+                                (n * sumM2 - sumM * sumM));
+
+    double mp = (n * sumMP - sumM * sumP) / denominatorMP;
+    double pc = (n * sumPC - sumP * sumC) / denominatorPC;
+    double cm = (n * sumCM - sumC * sumM) / denominatorCM;
+
+    cout << fixed << setprecision(2);
+    cout << mp << endl;
+    cout << pc << endl;
+    cout << cm << endl;
+
+    return 0;
+}
