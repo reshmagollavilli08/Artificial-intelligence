@@ -1,0 +1,105 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+vector<double> getRanks(vector<double> a) {
+    int n = a.size();
+
+    vector<pair<double, int>> v;
+
+    for (int i = 0; i < n; i++)
+        v.push_back({a[i], i});
+
+    sort(v.begin(), v.end());
+
+    vector<double> rank(n);
+
+    int i = 0;
+
+    while (i < n) {
+        int j = i;
+
+        while (j < n && v[j].first == v[i].first)
+            j++;
+
+        double r = (i + 1 + j) / 2.0;
+
+        for (int k = i; k < j; k++)
+            rank[v[k].second] = r;
+
+        i = j;
+    }
+
+    return rank;
+}
+
+double correlation(vector<double> x, vector<double> y) {
+    int n = x.size();
+
+    vector<double> rx = getRanks(x);
+    vector<double> ry = getRanks(y);
+
+    double mx = 0, my = 0;
+
+    for (int i = 0; i < n; i++) {
+        mx += rx[i];
+        my += ry[i];
+    }
+
+    mx /= n;
+    my /= n;
+
+    double num = 0, dx = 0, dy = 0;
+
+    for (int i = 0; i < n; i++) {
+        double a = rx[i] - mx;
+        double b = ry[i] - my;
+
+        num += a * b;
+        dx += a * a;
+        dy += b * b;
+    }
+
+    if (dx == 0 || dy == 0)
+        return 0;
+
+    return num / sqrt(dx * dy);
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(NULL);
+
+    int T;
+    cin >> T;
+
+    while (T--) {
+        int N;
+        cin >> N;
+
+        vector<double> gpa(N);
+
+        for (int i = 0; i < N; i++)
+            cin >> gpa[i];
+
+        double best = -2;
+        int answer = 1;
+
+        for (int t = 1; t <= 5; t++) {
+            vector<double> scores(N);
+
+            for (int i = 0; i < N; i++)
+                cin >> scores[i];
+
+            double r = correlation(scores, gpa);
+
+            if (r > best + 1e-12) {
+                best = r;
+                answer = t;
+            }
+        }
+
+        cout << answer << '\n';
+    }
+
+    return 0;
+}
